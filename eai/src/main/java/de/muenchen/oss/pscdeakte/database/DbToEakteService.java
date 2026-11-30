@@ -203,7 +203,7 @@ public class DbToEakteService {
         }
         data.setAkte(akten.getFirst().getObjaddress());
         data.setStatus(DatensatzStatus.FILE_CREATED);
-        if (akten.size() != 1) {
+        if (akten.size() > 1) {
             final StringBuilder str = new StringBuilder("Duplikat zu GpId ").append(data.getGeschaeftspartnerId()).append(" gefunden:");
             akten.forEach(akte -> str.append(" ").append(akte.getObjaddress()));
             str.append(" Im weiteren Verlauf wird die erste Akte verwendet: ").append(data.getAkte());
