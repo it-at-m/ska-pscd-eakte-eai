@@ -31,6 +31,8 @@
 | S3CSV_BUCKET          | Name des Buckets, indem die einzulesenden Dateien liegen          | -       |
 | S3CSV_BACKUPBUCKET    | Name des Buckets, indem die eingelesenen Dateien abgelegt werden  | -       |
 | S3CSV_PREFIX          | Prefix der einzulesenden Dateien                                  | -       |
+| RETRIES               | Wie oft nach Fehlern ein erneuter Versuch gestartet wird          | 3       |
+| WAITTIMEMULTIPLIER    | Wartezeit zwischen 2 Retries in Sekunden: Retry Nr. * Multiplier  | 5       |
 
 ### Secrets
 
@@ -104,16 +106,19 @@ coo-Adresse des Vorgangs "Bestandsakten"
 
 coo-Adresse des Vorgangs "AVs, Titel, Haftbefehle"
 
+<a id="status"></a>
 ##### Status
 
 Folgende Werte können im Feld 'status' auftreten:
-'NEW'
-'STARTED'
-'APENTRY_EXISTS'
-'FILE_CREATED'
-'BESTANDSAKT_CREATED'
-'DONE'
-'UPDATE'
+
+'NEW'<br>
+'STARTED'<br>
+'APENTRY_EXISTS'<br>
+'FILE_CREATED'<br>
+'BESTANDSAKT_CREATED'<br>
+'DONE'<br>
+'UPDATE'<br>
+'ERROR'
 
 Bedeutung von 'NEW':
 Der Datensatz wurde aus der CSV-Datei in die Datenbank eingelesen aber noch nicht vom DmsService erfasst.
@@ -146,6 +151,10 @@ Zusätzlich unterscheidet sich mindestens ein Wert in den Feldern 'name', 'vorna
 Der DmsService wird beim darauffolgenden Lauf die Daten in der bereits bestehende Einzelakte aktualisieren.
 Alle vier Felder mit coo-Adressen sind gefüllt.
 
+Bedeutung von 'ERROR':
+Das Senden des Datensatzes führte in der eAkte zu einem Fehler.
+Die dazugehörige Fehlermeldung steht in der Tabelle logs. 
+
 ##### created_time
 
 Wann der Datensatz angelegt wurde. Wird automatisch gesetzt.
@@ -153,3 +162,19 @@ Wann der Datensatz angelegt wurde. Wird automatisch gesetzt.
 ##### updated_time
 
 Zeitpunkt der letzten Änderung. Wird automatisch gesetzt.
+
+## Fehlerbehandlung
+
+Nach Fehlern wird eine Meldung in die Datenbanktabelle 'logs' geschrieben.
+Als Level wird ERROR verwendet. Falls verfügbar wird die Geschäftspartner Id in das Feld GpId eingetragen. 
+
+### automatische Heilung
+
+Bei Fehlermeldungen der eAkte wird der Status zunächst auf ERROR gesetzt. Im Anschluss wird entsprechend der in der Tabelle 'pscd_import' vorhandenen coo-Adressen in der eAkte nach im nächsten Schritt anzulegenden Objekten gesucht:
+- coo-Adresse der Betreffseinheit vorhanden: Suchen einer eAkte mit der aktuellen GpId.
+- coo-Adresse der Akte vorhanden: Suche nach Vorgang "Bestandsakten" in der Akte.
+- coo-Adresse des Vorgangs "Bestandsakten" vorhanden: Suche nach Vorgang "AVs, Titel, Haftbefehle" in der Akte.
+
+Ist das Objekt vorhanden, wird die coo-Adresse gesetzt. Im jedem Fall wird der Status so gesetzt, dass eine normale Weiterverarbeitung stattfinden kann. [(siehe Status)](#status)
+Bei erneuten Fehlern wird der Heilungsversuch bis zur maximalen Anzahl an Retries durchgeführt.
+Bleiben diese erfolglos verbleibt der Datensatz im Status 'ERROR' und es wird eine entsprechende Meldung in 'logs' hinterlassen.
