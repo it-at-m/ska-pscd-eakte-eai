@@ -106,8 +106,9 @@ coo-Adresse des Vorgangs "Bestandsakten"
 
 coo-Adresse des Vorgangs "AVs, Titel, Haftbefehle"
 
-<a id="status"></a>
 ##### Status
+
+<a id="status"></a>
 
 Folgende Werte können im Feld 'status' auftreten:
 
@@ -153,7 +154,7 @@ Alle vier Felder mit coo-Adressen sind gefüllt.
 
 Bedeutung von 'ERROR':
 Das Senden des Datensatzes führte in der eAkte zu einem Fehler.
-Die dazugehörige Fehlermeldung steht in der Tabelle logs. 
+Die dazugehörige Fehlermeldung steht in der Tabelle logs.
 
 ##### created_time
 
@@ -166,11 +167,12 @@ Zeitpunkt der letzten Änderung. Wird automatisch gesetzt.
 ## Fehlerbehandlung
 
 Nach Fehlern wird eine Meldung in die Datenbanktabelle 'logs' geschrieben.
-Als Level wird ERROR verwendet. Falls verfügbar wird die Geschäftspartner Id in das Feld GpId eingetragen. 
+Als Level wird ERROR verwendet. Falls verfügbar wird die Geschäftspartner Id in das Feld GpId eingetragen.
 
 ### automatische Heilung
 
 Bei Fehlermeldungen der eAkte wird der Status zunächst auf ERROR gesetzt. Im Anschluss wird entsprechend der in der Tabelle 'pscd_import' vorhandenen coo-Adressen in der eAkte nach im nächsten Schritt anzulegenden Objekten gesucht:
+
 - coo-Adresse der Betreffseinheit vorhanden: Suchen einer eAkte mit der aktuellen GpId.
 - coo-Adresse der Akte vorhanden: Suche nach Vorgang "Bestandsakten" in der Akte.
 - coo-Adresse des Vorgangs "Bestandsakten" vorhanden: Suche nach Vorgang "AVs, Titel, Haftbefehle" in der Akte.
