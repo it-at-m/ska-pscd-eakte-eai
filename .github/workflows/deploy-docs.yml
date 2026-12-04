@@ -22,6 +22,6 @@ jobs:
       pages: write
       id-token: write
     steps:
-      - uses: it-at-m/lhm_actions/action-templates/actions/action-build-docs@98e478bf72548f7526c1fa9a27218acb088ca850 # v1.7.1
+      - uses: it-at-m/lhm_actions/action-templates/actions/action-build-docs@e09379ce5903563b0b9e30dde43a359119c1cf3a # v1.8.0
       # Only deploy documentation from the main branch to prevent unauthorized changes
-      - uses: it-at-m/lhm_actions/action-templates/actions/action-deploy-docs@98e478bf72548f7526c1fa9a27218acb088ca850 # v1.7.1
+      - uses: it-at-m/lhm_actions/action-templates/actions/action-deploy-docs@e09379ce5903563b0b9e30dde43a359119c1cf3a # v1.8.0
